@@ -64,10 +64,9 @@ function init() {
 
   // === ГАРАНТИРОВАННЫЙ ПЕРЕСЧЕТ НАЧАЛЬНОГО ОСТАТКА ПРИ ЗАПУСКЕ ===
   // Теперь считаем СУММУ ВСЕХ счетов (активные + накопительные), чтобы не было путаницы
-  appData.settings.initialBalance = appData.settings.accounts.reduce(
-    (sum, a) => sum + (a.initialBalance || 0),
-    0,
-  );
+  appData.settings.initialBalance = appData.settings.accounts
+  .filter((a) => !a.isTrust) // ← ИСКЛЮЧАЕМ ДОВЕРЕННЫЕ СЧЕТА
+  .reduce((sum, a) => sum + (a.initialBalance || 0), 0);
   // ==================================================================
 
   // Одноразовая миграция: переименование старых имён
@@ -153,10 +152,9 @@ if ('serviceWorker' in navigator) {
  * Пересчитывает initialBalance как сумму начальных балансов ВСЕХ счетов.
  */
 function recalculateInitialBalance() {
-  const totalInitial = appData.settings.accounts.reduce(
-    (sum, acc) => sum + (acc.initialBalance || 0),
-    0,
-  ); // Убрали фильтр !isSavings
+  const totalInitial = appData.settings.accounts
+    .filter((acc) => !acc.isTrust) // ← ИСКЛЮЧАЕМ ДОВЕРЕННЫЕ СЧЕТА
+    .reduce((sum, acc) => sum + (acc.initialBalance || 0), 0);
 
   appData.settings.initialBalance = totalInitial;
 }
@@ -660,6 +658,7 @@ function setupEventListeners() {
       document.getElementById('account-modal-title').textContent =
         'Добавить счёт';
       document.getElementById('account-name').value = '';
+      document.getElementById('account-is-trust').checked = false; // ← ДОБАВИТЬ
       document.getElementById('account-modal').classList.add('is-open');
     });
   }
@@ -694,6 +693,8 @@ function setupEventListeners() {
           account.initialBalance = initialBalance;
           account.isSavings =
             document.getElementById('account-is-savings').checked;
+          
+          account.isTrust = document.getElementById('account-is-trust').checked; // ← ДОБАВИТЬ
 
           const lowerName = name.toLowerCase();
           if (lowerName.includes('сбер')) {
@@ -724,6 +725,7 @@ function setupEventListeners() {
           color: '#3498db',
           initialBalance: initialBalance,
           isSavings: isSavings,
+          isTrust: document.getElementById('account-is-trust').checked, // ← ДОБАВИТЬ
         };
 
         const lowerName = name.toLowerCase();
@@ -752,8 +754,8 @@ function setupEventListeners() {
       }
 
       const totalInitial = appData.settings.accounts
-        .filter((account) => !account.isSavings)
-        .reduce((sum, acc) => sum + (acc.initialBalance || 0), 0);
+  .filter((account) => !account.isSavings && !account.isTrust) // ← ИСКЛЮЧАЕМ И НАКОПИТЕЛЬНЫЕ, И ДОВЕРЕННЫЕ
+  .reduce((sum, acc) => sum + (acc.initialBalance || 0), 0);
 
       appData.settings.initialBalance = totalInitial;
 
@@ -795,6 +797,7 @@ function setupEventListeners() {
 
         document.getElementById('account-is-savings').checked =
           account.isSavings || false;
+        document.getElementById('account-is-trust').checked = account.isTrust || false; // ← ДОБАВИТЬ
 
         document.getElementById('account-modal').classList.add('is-open');
       }
@@ -959,8 +962,12 @@ function saveIncome() {
   const amount = parseFloat(incomeAmountInput.value.replace(',', '.'));
 
   // Получаем выбранный счёт
-  const accountId = document.getElementById('income-account').value;
-  const dateValue = document.getElementById('income-date')?.value || ''; 
+    const accountId = document.getElementById('income-account').value;
+  const dateValue = document.getElementById('income-date')?.value || '';
+  
+  // ← ДОБАВИТЬ
+  const selectedAccount = appData.settings.accounts.find((a) => a.id === accountId);
+  const isForeign = selectedAccount ? !!selectedAccount.isTrust : false; 
 
   // === ИСПРАВЛЕНО: Получаем предмет и источник из правильных полей модалки дохода ===
   const itemValue = document.getElementById('income-item')?.value.trim() || '';
@@ -979,15 +986,16 @@ function saveIncome() {
 
   // 2. Создаём и сохраняем транзакцию
   const noteValue = document.getElementById('income-note').value.trim();
-  createIncome(appData, {
+    createIncome(appData, {
     categoryId,
     amount,
     item: itemValue,
     store: storeValue,
     accountId,
     type,
-    note: noteValue, // ← добавили
-    date: dateValue, 
+    note: noteValue,
+    date: dateValue,
+    isForeign: isForeign, // ← ДОБАВИТЬ
   });
 
   // === НОВОЕ: Сохраняем в localStorage и обновляем индикатор ===
@@ -1225,7 +1233,11 @@ function saveExpense() {
   const storeValue = document.getElementById('expense-store').value.trim();
   const subId = document.getElementById('expense-subcategory').value;
   const accountId = document.getElementById('expense-account').value;
-  const dateValue = document.getElementById('expense-date')?.value || ''; 
+  const dateValue = document.getElementById('expense-date')?.value || '';
+  
+  // ← ДОБАВИТЬ: Определяем, чужая ли операция
+  const selectedAccount = appData.settings.accounts.find((a) => a.id === accountId);
+  const isForeign = selectedAccount ? !!selectedAccount.isTrust : false; 
 
   // 1. Валидация
   if (isNaN(amount) || amount <= 0) {
@@ -1294,15 +1306,16 @@ function saveExpense() {
 
   // 2. Создаём и сохраняем через модуль
   const noteValue = document.getElementById('expense-note').value.trim();
-  createExpense(appData, {
+    createExpense(appData, {
     categoryId,
     amount,
     subId,
     item: itemValue,
     store: storeValue,
     accountId,
-    note: noteValue, // ← добавили
+    note: noteValue,
     date: dateValue,
+    isForeign: isForeign, // ← ДОБАВИТЬ
   });
 
   // 3. Сохраняем в localStorage и обновляем индикатор
@@ -2492,6 +2505,22 @@ document.addEventListener('DOMContentLoaded', () => {
         applyFilters();
       }); // <-- Закрываем addEventListener
     }); // <-- Закрываем forEach
+
+      // === НОВОЕ: Обработчики кнопок фильтра "Все / Мои / Доверенные" (v2.4.0) ===
+  const foreignFilterBtns = document.querySelectorAll('.foreign-filter-btn');
+  if (typeof window.currentHistoryForeignFilter === 'undefined') {
+    window.currentHistoryForeignFilter = 'all';
+  }
+
+  foreignFilterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      foreignFilterBtns.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      window.currentHistoryForeignFilter = btn.dataset.foreign;
+      applyFilters();
+    });
+  });
+  // ======================================================================
 
     // Обработчик кнопки "Архив"
     if (dateArchiveBtn) {

@@ -28,8 +28,17 @@ import {
  * @returns {Object} Созданная транзакция
  */
 export function createExpense(appData, formData) {
-  const { categoryId, amount, subId, item, store, accountId, note, date } =
-    formData;
+    const {
+      categoryId,
+      amount,
+      subId,
+      item,
+      store,
+      accountId,
+      note,
+      date,
+      isForeign,
+    } = formData;
 
   const category = EXPENSE_CATEGORIES.find((c) => c.id === categoryId);
   const categoryName = category ? category.name : categoryId;
@@ -50,6 +59,7 @@ export function createExpense(appData, formData) {
     item: item || '',
     store: store || '',
     note: note || '', // ← ИСПРАВЛЕНО: комментарий теперь сохраняется
+    isForeign: !!isForeign, // ← ДОБАВИТЬ
     accountId: accountId || appData.settings.defaultAccountId,
   };
 
@@ -66,8 +76,17 @@ export function createExpense(appData, formData) {
  * @returns {Object} Созданная транзакция
  */
 export function createIncome(appData, formData) {
-  const { categoryId, amount, item, store, accountId, type, note, date } =
-    formData;
+    const {
+      categoryId,
+      amount,
+      item,
+      store,
+      accountId,
+      type,
+      note,
+      date,
+      isForeign,
+    } = formData;
 
   const category = INCOME_CATEGORIES.find((c) => c.id === categoryId);
   const categoryName = category ? category.name : categoryId;
@@ -83,6 +102,7 @@ export function createIncome(appData, formData) {
     item: item || '',
     store: store || '',
     note: note || '', // ← ИСПРАВЛЕНО
+    isForeign: !!isForeign, // ← ДОБАВИТЬ
     accountId: accountId || appData.settings.defaultAccountId,
   };
 

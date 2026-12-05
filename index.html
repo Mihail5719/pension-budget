@@ -366,6 +366,13 @@
                     <button class="date-filter-btn" data-period="custom" id="date-filter-custom">📅</button>
                 </div>
 
+                <!-- Фильтр по типу операций (v2.4.0) -->
+                <div class="foreign-filter" id="foreign-filter">
+                    <button class="foreign-filter-btn active" data-foreign="all">Все</button>
+                    <button class="foreign-filter-btn" data-foreign="mine">Мои</button>
+                    <button class="foreign-filter-btn" data-foreign="trust">🤝 Доверенные</button>
+                </div>
+
                 <!-- Панель произвольного диапазона дат (v2.2) -->
                 <div class="custom-date-panel" id="custom-date-panel" style="display: none;">
                     <div class="custom-date-inputs">
@@ -885,6 +892,13 @@
                 <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
                     <input type="checkbox" id="account-is-savings" style="width: 18px; height: 18px;">
                     <span> Это накопительный счёт</span>
+                </label>
+            </div>
+
+            <div class="modal__label">
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                    <input type="checkbox" id="account-is-trust" style="width: 18px; height: 18px;">
+                    <span> 🤝 Доверенный счёт (чужие средства)</span>
                 </label>
             </div>
 
