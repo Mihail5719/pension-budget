@@ -54,10 +54,10 @@ export function calculateDailyLimit(settings, fixedExpenses, transactions) {
     endDate = period.endDate;
   }
 
-  // 2. Фильтруем транзакции за текущий период
+  // 2. Фильтруем транзакции за текущий период (исключаем чужие операции)
   const periodTransactions = transactions.filter((t) => {
     const tDate = new Date(t.date);
-    return tDate >= startDate && tDate <= endDate;
+    return tDate >= startDate && tDate <= endDate && !t.isForeign; // ← ДОБАВИТЬ: !t.isForeign
   });
 
   // 3. === ИСПРАВЛЕНИЕ: Умный расчет фиксированных платежей ===
@@ -132,10 +132,9 @@ export function calculateDailyLimit(settings, fixedExpenses, transactions) {
     })
     .reduce((sum, t) => sum + t.amount, 0);
 
-  // 5. === Надежный расчёт текущего баланса ===
-  const totalInitialBalance = settings.accounts
-    .filter((account) => !account.isSavings)
-    .reduce((sum, acc) => sum + (acc.initialBalance || 0), 0);
+    const totalInitialBalance = settings.accounts
+      .filter((account) => !account.isSavings && !account.isTrust) // ← ДОБАВИТЬ: !account.isTrust
+      .reduce((sum, acc) => sum + (acc.initialBalance || 0), 0);
 
   // Реальный баланс активных счетов включает обычные доходы + проценты ТОЛЬКО по активным счетам
   const totalIncomeForBalance = regularIncome + activeInterestIncome;

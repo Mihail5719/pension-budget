@@ -289,20 +289,29 @@ export function renderTransactionList(
         );
   // ==========================================
 
-  if (filteredTransactions.length === 0) {
-    const emptyMessage =
-      window.currentHistoryAccountId === 'all'
-        ? 'Пока нет операций'
-        : 'По этому счёту операций пока нет';
+  // === НОВОЕ: Фильтр по типу операций (v2.4.0) ===
+  const foreignFilter = window.currentHistoryForeignFilter || 'all';
+  const finalFiltered = filteredTransactions.filter((t) => {
+    if (foreignFilter === 'mine') return !t.isForeign;
+    if (foreignFilter === 'trust') return !!t.isForeign;
+    return true; // 'all' — показываем всё
+  });
+  // ================================================
 
-    listEl.innerHTML = `<p style="text-align: center; color: var(--text-secondary); padding: 40px;">${emptyMessage}</p>`;
-    return;
-  }
+    if (finalFiltered.length === 0) {
+      const emptyMessage =
+        window.currentHistoryAccountId === 'all'
+          ? 'Пока нет операций'
+          : 'По этому счёту операций пока нет';
+
+      listEl.innerHTML = `<p style="text-align: center; color: var(--text-secondary); padding: 40px;">${emptyMessage}</p>`;
+      return;
+    }
 
   // ВАЖНО: сортируем и группируем уже отфильтрованный массив!
-  const sorted = [...filteredTransactions].sort(
-    (a, b) => new Date(b.date) - new Date(a.date),
-  );
+    const sorted = [...finalFiltered].sort(
+      (a, b) => new Date(b.date) - new Date(a.date),
+    );
   const grouped = {};
 
   sorted.forEach((tx) => {
@@ -409,7 +418,7 @@ export function renderTransactionList(
       };
       const committedFlag = isCommitted(transaction);
       const emoji = committedFlag ? '📋' : catStyle.emoji;
-      const displayName = `${emoji} ${transaction.category}`;
+      const displayName = `${emoji} ${transaction.category}${transaction.isForeign ? ' 🤝' : ''}`;
 
       const account = window.appData?.settings?.accounts?.find(
         (a) => a.id === transaction.accountId,
@@ -629,21 +638,30 @@ function renderTodayPayments(payments) {
   const list = document.createElement('div');
   list.className = 'today-payments__list';
 
-  unpaidPayments.forEach((payment) => {
-    const item = document.createElement('div');
-    item.className = 'today-payment-item';
-    item.innerHTML = `
+    unpaidPayments.forEach((payment) => {
+      const item = document.createElement('div');
+      item.className = 'today-payment-item';
+
+      const account = window.appData?.settings?.accounts?.find(
+        (a) => a.id === payment.accountId,
+      );
+      const accountName = account
+        ? `${account.emoji || '💼'} ${account.name}`
+        : 'Не указан';
+
+      item.innerHTML = `
       <div class="today-payment-item__info">
         <span class="today-payment-item__name">${payment.name}</span>
-        <span class="today-payment-item__amount">${formatMoney(payment.amount)}</span>
+        <span class="today-payment-item__account" style="display: block; font-size: 12px; color: var(--text-secondary, #666); margin-top: 4px;">Со счёта: ${accountName}</span>
       </div>
+      <span class="today-payment-item__amount">${formatMoney(payment.amount)}</span>
       <div class="today-payment-item__actions">
-        <button class="btn-paid" data-action="mark-paid" data-id="${payment.id}" title="Отметить как оплачено">✓</button>
-        <button class="btn-postpone" data-action="postpone" data-id="${payment.id}" title="Отложить до завтра">⏸</button>
+        <button class="btn-mark-paid" data-action="mark-paid" data-id="${payment.id}" title="Отметить оплаченным">✓</button>
+        <button class="btn-postpone" data-action="postpone" data-id="${payment.id}" title="Отложить">⏰</button>
       </div>
     `;
-    list.appendChild(item);
-  });
+      list.appendChild(item);
+    });
 
   container.appendChild(list);
 
@@ -1676,6 +1694,7 @@ export function renderAccountsList() {
   let totalBalanceAll = 0;
   let totalBalanceActive = 0;
   let totalBalanceSavings = 0;
+  let totalBalanceTrust = 0; // ← ДОБАВИТЬ: счётчик доверенных счетов
   const accountElements = [];
 
   accounts.forEach((account) => {
@@ -1711,11 +1730,15 @@ export function renderAccountsList() {
     }
 
     // === НОВОЕ: Распределяем баланс по категориям ===
-    totalBalanceAll += balance;
-    if (account.isSavings) {
-      totalBalanceSavings += balance;
+    if (account.isTrust) {
+      totalBalanceTrust += balance; // Доверенные — в отдельный счётчик
     } else {
-      totalBalanceActive += balance;
+      totalBalanceAll += balance; // Общий баланс = только свои счета
+      if (account.isSavings) {
+        totalBalanceSavings += balance;
+      } else {
+        totalBalanceActive += balance;
+      }
     }
 
     const item = document.createElement('div');
@@ -1728,6 +1751,7 @@ export function renderAccountsList() {
         <div class="account-item__name">
           ${account.name} 
           ${account.isSavings ? '<span style="font-size:0.8em; color:var(--text-secondary); margin-left: 8px;">(Накопительный)</span>' : ''}
+          ${account.isTrust ? '<span style="font-size:0.8em; color:var(--text-secondary); margin-left: 8px;">🤝 Доверенный</span>' : ''}
         </div>
         <div class="account-item__balance">Баланс: ${formatMoney(balance)}</div>
       </div>
@@ -1753,9 +1777,9 @@ export function renderAccountsList() {
   const isMobile = window.innerWidth < 400;
 
   // Короткие подписи для мобильных (с эмодзи!)
-  const labelTotal = isMobile
-    ? '💰 Общий баланс'
-    : '💰 Общий баланс всех счетов';
+    const labelTotal = isMobile
+      ? '💰 Общий баланс'
+      : '💰 Общий баланс (мои средства)';
   const labelActive = isMobile ? '🔹 Активные' : '🔹 Активные счета';
   const labelSavings = isMobile ? '🔸 Накопительные' : '🔸 Накопительные счета';
 
@@ -1763,7 +1787,7 @@ export function renderAccountsList() {
     <div class="summary-block">
       <!-- Общий баланс -->
       <div class="summary-row">
-        <span class="summary-label">💰 Общий баланс всех счетов</span>
+        <span class="summary-label">💰 Общий баланс (мои средства)</span>
         <span class="summary-value summary-value-main">${formatMoney(totalBalanceAll)}</span>
       </div>
       
@@ -1781,6 +1805,19 @@ export function renderAccountsList() {
         <span class="summary-label">🔸 Накопительные счета</span>
         <span class="summary-value">${formatMoney(totalBalanceSavings)}</span>
       </div>
+      
+      <!-- Доверенные счета (НОВОЕ) -->
+      ${
+        totalBalanceTrust > 0
+          ? `
+      <div class="summary-divider"></div>
+      <div class="summary-row">
+        <span class="summary-label">🤝 Доверенные счета</span>
+        <span class="summary-value">${formatMoney(totalBalanceTrust)}</span>
+      </div>
+      `
+          : ''
+      }
     </div>
   `;
 

@@ -4563,3 +4563,36 @@ body.dark-theme .breakdown__header.category-clickable:hover {
   margin-top: 8px;
 }
 
+/* === НОВОЕ: Стили для кнопок фильтра "Все / Мои / Доверенные" (v2.4.0) === */
+.foreign-filter {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 0 16px;
+}
+
+.foreign-filter-btn {
+  flex: 1;
+  padding: 8px;
+  border: 1px solid var(--border-color, #ddd);
+  border-radius: 6px;
+  background: var(--bg-primary, #fff);
+  color: var(--text-primary, #333);
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.2s ease;
+}
+
+.foreign-filter-btn:hover {
+  background: var(--bg-secondary, #f0f4f8);
+  border-color: var(--primary-color, #3498db);
+  transform: translateY(-1px);
+}
+
+.foreign-filter-btn.active {
+  background: var(--primary-color, #3498db);
+  color: #fff;
+  border-color: var(--primary-color, #3498db);
+  font-weight: bold;
+}
+/* ====================================================================== */
