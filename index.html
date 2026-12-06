@@ -238,6 +238,12 @@
                                 Категории в «Анализе» по умолчанию свёрнуты, убрана путаница с подписями о базе
                                 процентов, исправлено неединообразное поведение стрелок раскрытия на десктопе.
                             </li>
+                            <li>
+                                <strong>🤝 Учёт доверенных средств (v2.4)</strong>
+                                Помечайте счета как «Доверенные» — их баланс и операции не влияют на ваш дневной лимит.
+                                В формах дохода и расхода появился чекбокс «🤝 Чужая операция» для ручного контроля.
+                                В Истории добавлен фильтр «Все / Мои / 🤝 Доверенные».
+                            </li>
                         </ul>
 
                         <h3> Ваши гарантии:</h3>
@@ -260,7 +266,7 @@
                     </div>
                 </div>
                 <p style="text-align: center; color: var(--text-secondary); margin-top: 30px; font-size: 0.9em;">
-                    Версия 2.3.0 — Ноябрь 2026
+                    Версия 2.4.1 — Декабрь 2026
                 </p>
             </section>
 
@@ -662,6 +668,18 @@
             </label>
             <!-- === КОНЕЦ БЛОКА === -->
 
+            <!-- === НОВОЕ (v2.4.1): Чекбокс "Чужая операция" === -->
+            <div class="modal__checkbox-row" id="expense-foreign-row" style="display: none;">
+                <input type="checkbox" id="expense-is-foreign" class="modal__checkbox">
+                <label for="expense-is-foreign" class="modal__checkbox-label">
+                    🤝 Чужая операция
+                    <span class="modal__checkbox-hint">(не учитывать в бюджете)</span>
+                    <span class="modal__checkbox-info"
+                        title="Отметьте, если это деньги ребёнка, средства под отчёт или другие чужие деньги. Такие операции не влияют на ваш дневной лимит.">ℹ️</span>
+                </label>
+            </div>
+            <!-- ================================================== -->
+
             <label class="modal__label">
                 <span class="modal__label-text">Сумма (₽)</span>
                 <input type="number" class="modal__input" id="expense-amount" placeholder="0.00" inputmode="decimal"
@@ -715,6 +733,18 @@
                     <!-- Счета будут добавляться через JavaScript -->
                 </select>
             </label>
+
+            <!-- === НОВОЕ (v2.4.1): Чекбокс "Чужая операция" === -->
+            <div class="modal__checkbox-row" id="income-foreign-row" style="display: none;">
+                <input type="checkbox" id="income-is-foreign" class="modal__checkbox">
+                <label for="income-is-foreign" class="modal__checkbox-label">
+                    🤝 Чужая операция
+                    <span class="modal__checkbox-hint">(не учитывать в бюджете)</span>
+                    <span class="modal__checkbox-info"
+                        title="Отметьте, если это деньги ребёнка, средства под отчёт или другие чужие деньги. Такие операции не влияют на ваш дневной лимит.">ℹ️</span>
+                </label>
+            </div>
+            <!-- ================================================== -->
 
             <label class="modal__label">
                 <span class="modal__label-text">Сумма (₽)</span>
@@ -946,7 +976,7 @@
         </div>
     </div>
 
-    <script type="module" src="js/app.js?v=2.3.3"></script>
+    <script type="module" src="js/app.js?v=2.4.1"></script>
     <!-- Hammer.js для свайп-навигации -->
     <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
 </body>

@@ -855,6 +855,27 @@ function setupEventListeners() {
   });
 }
 
+// === НОВОЕ (v2.4.1): Авто-управление чекбоксом "Чужая операция" ===
+function updateForeignCheckbox(accountSelectId, checkboxRowId, checkboxId) {
+  const select = document.getElementById(accountSelectId);
+  const row = document.getElementById(checkboxRowId);
+  const checkbox = document.getElementById(checkboxId);
+  if (!select || !row || !checkbox) return;
+
+  const accountId = select.value;
+  const account = appData.settings.accounts.find((a) => a.id === accountId);
+
+  if (account && account.isTrust) {
+    row.style.display = 'flex';
+    checkbox.checked = true;
+    checkbox.disabled = false;
+  } else {
+    row.style.display = 'flex';
+    checkbox.checked = false;
+    checkbox.disabled = true;
+  }
+}
+
 // Открытие модального окна доходов
 function openIncomeModal() {
   // Очищаем список категорий
@@ -885,10 +906,14 @@ function openIncomeModal() {
   }
   // ========================================================
 
-  // Открываем модальное окно и фокусируемся на категории
+    // Открываем модальное окно и фокусируемся на категории
   const dateInput = document.getElementById('income-date');
   if (dateInput) dateInput.value = toInputDate(new Date());
-  incomeModal.classList.add('is-open');
+  
+  // Обновляем состояние чекбокса "Чужая операция" перед открытием
+  updateForeignCheckbox('income-account', 'income-foreign-row', 'income-is-foreign');
+  
+    incomeModal.classList.add('is-open');
   incomeCategorySelect.focus();
 }
 
@@ -966,8 +991,7 @@ function saveIncome() {
   const dateValue = document.getElementById('income-date')?.value || '';
   
   // ← ДОБАВИТЬ
-  const selectedAccount = appData.settings.accounts.find((a) => a.id === accountId);
-  const isForeign = selectedAccount ? !!selectedAccount.isTrust : false; 
+    const isForeign = document.getElementById('income-is-foreign')?.checked || false; 
 
   // === ИСПРАВЛЕНО: Получаем предмет и источник из правильных полей модалки дохода ===
   const itemValue = document.getElementById('income-item')?.value.trim() || '';
@@ -1206,6 +1230,8 @@ function openExpenseModal() {
   // ========================================================
 
   // 3. Открываем окно и ставим фокус на список
+  // Обновляем состояние чекбокса "Чужая операция" перед открытием
+  updateForeignCheckbox('expense-account', 'expense-foreign-row', 'expense-is-foreign');
   expenseModal.classList.add('is-open');
   expenseCategorySelect.focus();
   const dateInput = document.getElementById('expense-date');
@@ -1236,8 +1262,7 @@ function saveExpense() {
   const dateValue = document.getElementById('expense-date')?.value || '';
   
   // ← ДОБАВИТЬ: Определяем, чужая ли операция
-  const selectedAccount = appData.settings.accounts.find((a) => a.id === accountId);
-  const isForeign = selectedAccount ? !!selectedAccount.isTrust : false; 
+    const isForeign = document.getElementById('expense-is-foreign')?.checked || false; 
 
   // 1. Валидация
   if (isNaN(amount) || amount <= 0) {
@@ -2611,6 +2636,24 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
   }
+
+  // Обработчики смены счёта
+  const incomeAccountSelect = document.getElementById('income-account');
+  const expenseAccountSelect = document.getElementById('expense-account');
+
+  if (incomeAccountSelect) {
+    incomeAccountSelect.addEventListener('change', () => {
+      updateForeignCheckbox('income-account', 'income-foreign-row', 'income-is-foreign');
+    });
+  }
+
+  if (expenseAccountSelect) {
+    expenseAccountSelect.addEventListener('change', () => {
+      updateForeignCheckbox('expense-account', 'expense-foreign-row', 'expense-is-foreign');
+    });
+  }
+  // =================================================================
+
 });
 
 // Привязываем обработку файла к скрытому полю импорта
