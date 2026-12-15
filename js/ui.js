@@ -298,20 +298,20 @@ export function renderTransactionList(
   });
   // ================================================
 
-    if (finalFiltered.length === 0) {
-      const emptyMessage =
-        window.currentHistoryAccountId === 'all'
-          ? 'Пока нет операций'
-          : 'По этому счёту операций пока нет';
+  if (finalFiltered.length === 0) {
+    const emptyMessage =
+      window.currentHistoryAccountId === 'all'
+        ? 'Пока нет операций'
+        : 'По этому счёту операций пока нет';
 
-      listEl.innerHTML = `<p style="text-align: center; color: var(--text-secondary); padding: 40px;">${emptyMessage}</p>`;
-      return;
-    }
+    listEl.innerHTML = `<p style="text-align: center; color: var(--text-secondary); padding: 40px;">${emptyMessage}</p>`;
+    return;
+  }
 
   // ВАЖНО: сортируем и группируем уже отфильтрованный массив!
-    const sorted = [...finalFiltered].sort(
-      (a, b) => new Date(b.date) - new Date(a.date),
-    );
+  const sorted = [...finalFiltered].sort(
+    (a, b) => new Date(b.date) - new Date(a.date),
+  );
   const grouped = {};
 
   sorted.forEach((tx) => {
@@ -638,18 +638,18 @@ function renderTodayPayments(payments) {
   const list = document.createElement('div');
   list.className = 'today-payments__list';
 
-    unpaidPayments.forEach((payment) => {
-      const item = document.createElement('div');
-      item.className = 'today-payment-item';
+  unpaidPayments.forEach((payment) => {
+    const item = document.createElement('div');
+    item.className = 'today-payment-item';
 
-      const account = window.appData?.settings?.accounts?.find(
-        (a) => a.id === payment.accountId,
-      );
-      const accountName = account
-        ? `${account.emoji || '💼'} ${account.name}`
-        : 'Не указан';
+    const account = window.appData?.settings?.accounts?.find(
+      (a) => a.id === payment.accountId,
+    );
+    const accountName = account
+      ? `${account.emoji || '💼'} ${account.name}`
+      : 'Не указан';
 
-      item.innerHTML = `
+    item.innerHTML = `
       <div class="today-payment-item__info">
         <span class="today-payment-item__name">${payment.name}</span>
         <span class="today-payment-item__account" style="display: block; font-size: 12px; color: var(--text-secondary, #666); margin-top: 4px;">Со счёта: ${accountName}</span>
@@ -660,8 +660,8 @@ function renderTodayPayments(payments) {
         <button class="btn-postpone" data-action="postpone" data-id="${payment.id}" title="Отложить">⏰</button>
       </div>
     `;
-      list.appendChild(item);
-    });
+    list.appendChild(item);
+  });
 
   container.appendChild(list);
 
@@ -957,7 +957,8 @@ export function renderStats(settings, fixedExpenses, transactions) {
         tDate <= endDate &&
         isMatchCategory &&
         isMatchAccount &&
-        isExpenseType
+        isExpenseType &&
+        !t.isForeign // ← Чужие не попадают в детализацию моей категории
       );
     });
 
@@ -1051,6 +1052,7 @@ export function renderStats(settings, fixedExpenses, transactions) {
       t.accountId !== currentStatsAccountId
     )
       return;
+    if (t.isForeign) return; // ← Чужие операции не участвуют в моей статистике
     const tDate = new Date(t.date);
     if (tDate >= startDate && tDate <= endDate) {
       const sub = t.subcategory || 'Без подкатегории';
@@ -1545,6 +1547,8 @@ export function renderExpenseAnalysis() {
     }
   }
 
+  filteredTransactions = filteredTransactions.filter((t) => !t.isForeign); // ← Чужие исключены из анализа
+
   const analysis = analyzeExpenses(filteredTransactions, {
     start: startDate,
     end: endDate,
@@ -1777,9 +1781,9 @@ export function renderAccountsList() {
   const isMobile = window.innerWidth < 400;
 
   // Короткие подписи для мобильных (с эмодзи!)
-    const labelTotal = isMobile
-      ? '💰 Общий баланс'
-      : '💰 Общий баланс (мои средства)';
+  const labelTotal = isMobile
+    ? '💰 Общий баланс'
+    : '💰 Общий баланс (мои средства)';
   const labelActive = isMobile ? '🔹 Активные' : '🔹 Активные счета';
   const labelSavings = isMobile ? '🔸 Накопительные' : '🔸 Накопительные счета';
 
