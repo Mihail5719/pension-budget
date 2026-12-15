@@ -872,7 +872,7 @@ function updateForeignCheckbox(accountSelectId, checkboxRowId, checkboxId) {
   } else {
     row.style.display = 'flex';
     checkbox.checked = false;
-    checkbox.disabled = true;
+    checkbox.disabled = false;
   }
 }
 
