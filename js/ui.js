@@ -1753,7 +1753,7 @@ export function renderAccountsList() {
     item.innerHTML = `
       <div class="account-item__info">
         <div class="account-item__name">
-          ${account.name} 
+          ${account.emoji || '💼'} ${account.name}  
           ${account.isSavings ? '<span style="font-size:0.8em; color:var(--text-secondary); margin-left: 8px;">(Накопительный)</span>' : ''}
           ${account.isTrust ? '<span style="font-size:0.8em; color:var(--text-secondary); margin-left: 8px;">🤝 Доверенный</span>' : ''}
         </div>

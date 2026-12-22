@@ -659,6 +659,13 @@ function setupEventListeners() {
         'Добавить счёт';
       document.getElementById('account-name').value = '';
       document.getElementById('account-is-trust').checked = false; // ← ДОБАВИТЬ
+
+// Автоопределение эмодзи по названию (но пользователь может изменить)
+const emojiSelect = document.getElementById('account-emoji');
+if (emojiSelect) {
+  emojiSelect.value = '🏦'; // по умолчанию
+}
+
       document.getElementById('account-modal').classList.add('is-open');
     });
   }
@@ -670,7 +677,7 @@ function setupEventListeners() {
     });
   }
 
-  const btnSaveAccount = document.getElementById('btn-save-account');
+    const btnSaveAccount = document.getElementById('btn-save-account');
   if (btnSaveAccount) {
     btnSaveAccount.addEventListener('click', () => {
       const name = document.getElementById('account-name').value.trim();
@@ -684,6 +691,9 @@ function setupEventListeners() {
         return;
       }
 
+      // Берём эмодзи из селекта (пользователь выбрал вручную)
+      const selectedEmoji = document.getElementById('account-emoji').value || '🏦';
+
       if (editingAccountId) {
         const account = appData.settings.accounts.find(
           (a) => a.id === editingAccountId,
@@ -693,25 +703,22 @@ function setupEventListeners() {
           account.initialBalance = initialBalance;
           account.isSavings =
             document.getElementById('account-is-savings').checked;
-          
-          account.isTrust = document.getElementById('account-is-trust').checked; // ← ДОБАВИТЬ
+          account.isTrust = document.getElementById('account-is-trust').checked;
+          account.emoji = selectedEmoji; // ← БРАТЬ ИЗ СЕЛЕКТА
 
+          // Цвет оставляем автоопределением по названию
           const lowerName = name.toLowerCase();
           if (lowerName.includes('сбер')) {
-            account.emoji = '🏦';
             account.color = '#27ae60';
           } else if (
             lowerName.includes('тинькофф') ||
             lowerName.includes('т-банк') ||
             lowerName.includes('т банк')
           ) {
-            account.emoji = '🏦';
             account.color = '#ffdd2d';
           } else if (lowerName.includes('втб')) {
-            account.emoji = '🏦';
             account.color = '#002882';
           } else {
-            account.emoji = account.emoji || '💼';
             account.color = account.color || '#3498db';
           }
         }
@@ -721,26 +728,24 @@ function setupEventListeners() {
         const newAccount = {
           id: 'account_' + Date.now(),
           name: name,
-          emoji: '',
+          emoji: selectedEmoji, // ← БРАТЬ ИЗ СЕЛЕКТА
           color: '#3498db',
           initialBalance: initialBalance,
           isSavings: isSavings,
-          isTrust: document.getElementById('account-is-trust').checked, // ← ДОБАВИТЬ
+          isTrust: document.getElementById('account-is-trust').checked,
         };
 
+        // Цвет автоопределением по названию
         const lowerName = name.toLowerCase();
         if (lowerName.includes('сбер')) {
-          newAccount.emoji = '🏦';
           newAccount.color = '#27ae60';
         } else if (
           lowerName.includes('тинькофф') ||
           lowerName.includes('т-банк') ||
           lowerName.includes('т банк')
         ) {
-          newAccount.emoji = '🏦';
           newAccount.color = '#ffdd2d';
         } else if (lowerName.includes('втб')) {
-          newAccount.emoji = '🏦';
           newAccount.color = '#002882';
         }
 
@@ -754,8 +759,8 @@ function setupEventListeners() {
       }
 
       const totalInitial = appData.settings.accounts
-  .filter((account) => !account.isSavings && !account.isTrust) // ← ИСКЛЮЧАЕМ И НАКОПИТЕЛЬНЫЕ, И ДОВЕРЕННЫЕ
-  .reduce((sum, acc) => sum + (acc.initialBalance || 0), 0);
+        .filter((account) => !account.isSavings && !account.isTrust)
+        .reduce((sum, acc) => sum + (acc.initialBalance || 0), 0);
 
       appData.settings.initialBalance = totalInitial;
 
@@ -798,6 +803,12 @@ function setupEventListeners() {
         document.getElementById('account-is-savings').checked =
           account.isSavings || false;
         document.getElementById('account-is-trust').checked = account.isTrust || false; // ← ДОБАВИТЬ
+
+        // Установить текущий эмодзи в селекте
+const emojiSelect = document.getElementById('account-emoji');
+if (emojiSelect && account.emoji) {
+  emojiSelect.value = account.emoji;
+}
 
         document.getElementById('account-modal').classList.add('is-open');
       }
