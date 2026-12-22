@@ -244,6 +244,19 @@
                                 В формах дохода и расхода появился чекбокс «🤝 Чужая операция» для ручного контроля.
                                 В Истории добавлен фильтр «Все / Мои / 🤝 Доверенные».
                             </li>
+                            <li>
+                                <strong>🔧 Честная аналитика доверенных средств (v2.4.2)</strong>
+                                Операции, помеченные как «🤝 Чужая», полностью исключены из статистики, детализации
+                                категорий и анализа расходов — чужие деньги больше не искажают ваши личные цифры.
+                                Чекбокс «🤝 Чужая операция» доступен и на обычных счетах для ручного учёта поручений.
+                            </li>
+                            <li>
+                                <strong>🎨 Выбор эмодзи для счёта (v2.5)</strong>
+                                При создании и редактировании счёта можно выбрать иконку из списка (Банк, Карта,
+                                Наличные, Кошелёк, Деньги, Копилка, Портфель, Банкомат, Мобильный банк). Это позволяет
+                                различать одноимённые счета — например, личный и доверенный «Тинькофф» — сразу по
+                                иконке в списке и в формах операций.
+                            </li>
                         </ul>
 
                         <h3> Ваши гарантии:</h3>
@@ -266,7 +279,7 @@
                     </div>
                 </div>
                 <p style="text-align: center; color: var(--text-secondary); margin-top: 30px; font-size: 0.9em;">
-                    Версия 2.4.1 — Декабрь 2026
+                    Версия 2.5.0 — Декабрь 2026
                 </p>
             </section>
 
@@ -913,6 +926,21 @@
                 <input type="text" class="modal__input" id="account-name" placeholder="Например: Тинькофф, Наличные">
             </label>
 
+            <label class="modal__label">
+                <span class="modal__label-text">Эмодзи</span>
+                <select class="modal__input" id="account-emoji">
+                    <option value="🏦">🏦 Банк</option>
+                    <option value="💳">💳 Карта</option>
+                    <option value="💵">💵 Наличные</option>
+                    <option value="👛">👛 Кошелёк</option>
+                    <option value="💰">💰 Деньги</option>
+                    <option value="🐷">🐷 Копилка</option>
+                    <option value="💼">💼 Портфель</option>
+                    <option value="🏧">🏧 Банкомат</option>
+                    <option value="📱">📱 Мобильный банк</option>
+                </select>
+            </label>
+
             <div class="modal__label">
                 <span>Начальный баланс на начало периода:</span>
                 <input type="number" id="account-balance" placeholder="0.00" step="0.01" min="0">
@@ -976,7 +1004,7 @@
         </div>
     </div>
 
-    <script type="module" src="js/app.js?v=2.4.2"></script>
+    <script type="module" src="js/app.js?v=2.5.0"></script>
     <!-- Hammer.js для свайп-навигации -->
     <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
 </body>
