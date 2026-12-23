@@ -946,14 +946,14 @@ function openTransferModal() {
     // Для "Откуда"
     const optionFrom = document.createElement('option');
     optionFrom.value = acc.id;
-    optionFrom.textContent = acc.name;
+    optionFrom.textContent = `${acc.emoji || ''} ${acc.name}`.trim();
     if (acc.id === defaultAccountId) optionFrom.selected = true;
     fromSelect.appendChild(optionFrom);
 
     // Для "Куда"
     const optionTo = document.createElement('option');
     optionTo.value = acc.id;
-    optionTo.textContent = acc.name;
+    optionTo.textContent = `${acc.emoji || ''} ${acc.name}`.trim();
     toSelect.appendChild(optionTo);
   });
 
@@ -1781,7 +1781,7 @@ function openEditModal(transactionId) {
   accounts.forEach((acc) => {
     const option = document.createElement('option');
     option.value = acc.id;
-    option.textContent = acc.name;
+    option.textContent = `${acc.emoji || ''} ${acc.name}`.trim();
 
     // Выбираем текущий счёт транзакции (или дефолтный, если его нет у старых записей)
     if (acc.id === (transaction.accountId || defaultAccountId)) {
@@ -1842,17 +1842,17 @@ function openEditModal(transactionId) {
       fromSelect.innerHTML = '';
       toSelect.innerHTML = '';
       const accounts = appData.settings.accounts || [];
-      accounts.forEach((acc) => {
+           accounts.forEach((acc) => {
         const optFrom = document.createElement('option');
         optFrom.value = acc.id;
-        optFrom.textContent = acc.name;
-        if (acc.id === transaction.fromAccountId) optFrom.selected = true; // ИСПРАВЛЕНО
+        optFrom.textContent = `${acc.emoji || ''} ${acc.name}`.trim();
+        if (acc.id === transaction.fromAccountId) optFrom.selected = true;
         fromSelect.appendChild(optFrom);
 
         const optTo = document.createElement('option');
         optTo.value = acc.id;
-        optTo.textContent = acc.name;
-        if (acc.id === transaction.toAccountId) optTo.selected = true; // ИСПРАВЛЕНО
+        optTo.textContent = `${acc.emoji || ''} ${acc.name}`.trim();
+        if (acc.id === transaction.toAccountId) optTo.selected = true;
         toSelect.appendChild(optTo);
       });
     }

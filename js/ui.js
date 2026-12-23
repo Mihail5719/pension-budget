@@ -380,8 +380,14 @@ export function renderTransactionList(
         const toAccount = window.appData?.settings?.accounts?.find(
           (a) => a.id === transaction.toAccountId,
         );
-        const fromName = fromAccount ? fromAccount.name : 'Счёт';
-        const toName = toAccount ? toAccount.name : 'Счёт';
+        
+const fromName = fromAccount
+  ? `${fromAccount.emoji || ''} ${fromAccount.name}`.trim()
+  : 'Счёт';
+const toName = toAccount
+  ? `${toAccount.emoji || ''} ${toAccount.name}`.trim()
+  : 'Счёт';
+
 
         itemEl.innerHTML = `
           <div class="transaction__info">
