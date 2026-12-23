@@ -758,19 +758,6 @@ if (emojiSelect) {
         }
       }
 
-      const totalInitial = appData.settings.accounts
-        .filter((account) => !account.isSavings && !account.isTrust)
-        .reduce((sum, acc) => sum + (acc.initialBalance || 0), 0);
-
-      appData.settings.initialBalance = totalInitial;
-
-      const initialBalanceInput = document.getElementById(
-        'input-initial-balance',
-      );
-      if (initialBalanceInput) {
-        initialBalanceInput.value = totalInitial;
-      }
-
       saveData(appData);
       if (typeof renderAccountsList === 'function') renderAccountsList();
       if (typeof renderTodayScreen === 'function')
