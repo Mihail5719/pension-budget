@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pension-budget-v2.5.0';
+const CACHE_NAME = 'pension-budget-v2.5.1';
 const FILES_TO_CACHE = [
   './',
   './index.html',
