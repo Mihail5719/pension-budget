@@ -547,13 +547,13 @@ function setupEventListeners() {
               );
               let balance = acc ? acc.initialBalance || 0 : 0;
 
-              const periodStart = new Date(appData.settings.currentPeriodStart);
-              const untilDateEnd = new Date(untilDate);
-              untilDateEnd.setHours(23, 59, 59, 999);
+                            const periodStart = new Date(appData.settings.currentPeriodStart);
+              const untilDateStart = new Date(untilDate);
+              untilDateStart.setHours(0, 0, 0, 0);
 
               appData.transactions.forEach((tx) => {
                 const txDate = new Date(tx.date);
-                if (txDate > periodStart && txDate <= untilDateEnd) {
+                if (txDate > periodStart && txDate < untilDateStart) {
                   // === ИСПРАВЛЕНИЕ 1: честно вычитаем и обычные расходы, и фиксированные платежи ===
                   if (
                     (tx.type === 'expense' || tx.type === 'committed') &&
@@ -565,10 +565,12 @@ function setupEventListeners() {
                     tx.accountId === accountId
                   ) {
                     balance += tx.amount;
-                  } else if (tx.type === 'transfer') {
-                    if (tx.fromAccountId === accountId) balance -= tx.amount;
-                    if (tx.toAccountId === accountId) balance += tx.amount;
-                  }
+                                  } else if (tx.type === 'transfer') {
+                  if (tx.fromAccountId === accountId) balance -= tx.amount;
+                  if (tx.toAccountId === accountId) balance += tx.amount;
+                } else if (tx.type === 'interest' && tx.accountId === accountId) {
+                  balance += tx.amount;
+                }
                 }
               });
 
@@ -586,11 +588,15 @@ function setupEventListeners() {
               return balance;
             };
 
-            let newGlobalInitialBalance = 0;
+                        let newGlobalInitialBalance = 0;
             appData.settings.accounts.forEach((account) => {
               const realBalance = getCurrentAccountBalance(account.id, newDate);
               account.initialBalance = Math.round(realBalance * 100) / 100;
-              newGlobalInitialBalance += account.initialBalance;
+              
+              // Исключаем доверенные и накопительные из глобального начального остатка
+              if (!account.isTrust && !account.isSavings) {
+                newGlobalInitialBalance += account.initialBalance;
+              }
             });
 
             appData.settings.initialBalance =
@@ -602,9 +608,9 @@ function setupEventListeners() {
               appData.settings.initialBalance,
             );
 
-            const userAgrees = confirm(
+                        const userAgrees = confirm(
               `Вы переносите начало периода на ${userChoice}.\n\n` +
-                `Новый начальный остаток составит: ${appData.settings.initialBalance.toFixed(2)} ₽\n\n` +
+                `Новый начальный остаток составит: ${formatMoney(appData.settings.initialBalance)} ₽\n\n` +
                 `Продолжить?`,
             );
 
