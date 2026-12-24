@@ -547,13 +547,13 @@ function setupEventListeners() {
               );
               let balance = acc ? acc.initialBalance || 0 : 0;
 
-              const periodStart = new Date(appData.settings.currentPeriodStart);
-              const untilDateEnd = new Date(untilDate);
-              untilDateEnd.setHours(23, 59, 59, 999);
+                            const periodStart = new Date(appData.settings.currentPeriodStart);
+              const untilDateStart = new Date(untilDate);
+              untilDateStart.setHours(0, 0, 0, 0);
 
               appData.transactions.forEach((tx) => {
                 const txDate = new Date(tx.date);
-                if (txDate > periodStart && txDate <= untilDateEnd) {
+                if (txDate > periodStart && txDate < untilDateStart) {
                   // === ИСПРАВЛЕНИЕ 1: честно вычитаем и обычные расходы, и фиксированные платежи ===
                   if (
                     (tx.type === 'expense' || tx.type === 'committed') &&
@@ -565,10 +565,12 @@ function setupEventListeners() {
                     tx.accountId === accountId
                   ) {
                     balance += tx.amount;
-                  } else if (tx.type === 'transfer') {
-                    if (tx.fromAccountId === accountId) balance -= tx.amount;
-                    if (tx.toAccountId === accountId) balance += tx.amount;
-                  }
+                                  } else if (tx.type === 'transfer') {
+                  if (tx.fromAccountId === accountId) balance -= tx.amount;
+                  if (tx.toAccountId === accountId) balance += tx.amount;
+                } else if (tx.type === 'interest' && tx.accountId === accountId) {
+                  balance += tx.amount;
+                }
                 }
               });
 
@@ -586,11 +588,15 @@ function setupEventListeners() {
               return balance;
             };
 
-            let newGlobalInitialBalance = 0;
+                        let newGlobalInitialBalance = 0;
             appData.settings.accounts.forEach((account) => {
               const realBalance = getCurrentAccountBalance(account.id, newDate);
               account.initialBalance = Math.round(realBalance * 100) / 100;
-              newGlobalInitialBalance += account.initialBalance;
+              
+              // Исключаем доверенные и накопительные из глобального начального остатка
+              if (!account.isTrust && !account.isSavings) {
+                newGlobalInitialBalance += account.initialBalance;
+              }
             });
 
             appData.settings.initialBalance =
@@ -602,9 +608,9 @@ function setupEventListeners() {
               appData.settings.initialBalance,
             );
 
-            const userAgrees = confirm(
+                        const userAgrees = confirm(
               `Вы переносите начало периода на ${userChoice}.\n\n` +
-                `Новый начальный остаток составит: ${appData.settings.initialBalance.toFixed(2)} ₽\n\n` +
+                `Новый начальный остаток составит: ${formatMoney(appData.settings.initialBalance)} ₽\n\n` +
                 `Продолжить?`,
             );
 
@@ -756,19 +762,6 @@ if (emojiSelect) {
         ) {
           appData.settings.defaultAccountId = newAccount.id;
         }
-      }
-
-      const totalInitial = appData.settings.accounts
-        .filter((account) => !account.isSavings && !account.isTrust)
-        .reduce((sum, acc) => sum + (acc.initialBalance || 0), 0);
-
-      appData.settings.initialBalance = totalInitial;
-
-      const initialBalanceInput = document.getElementById(
-        'input-initial-balance',
-      );
-      if (initialBalanceInput) {
-        initialBalanceInput.value = totalInitial;
       }
 
       saveData(appData);
@@ -959,14 +952,14 @@ function openTransferModal() {
     // Для "Откуда"
     const optionFrom = document.createElement('option');
     optionFrom.value = acc.id;
-    optionFrom.textContent = acc.name;
+    optionFrom.textContent = `${acc.emoji || ''} ${acc.name}`.trim();
     if (acc.id === defaultAccountId) optionFrom.selected = true;
     fromSelect.appendChild(optionFrom);
 
     // Для "Куда"
     const optionTo = document.createElement('option');
     optionTo.value = acc.id;
-    optionTo.textContent = acc.name;
+    optionTo.textContent = `${acc.emoji || ''} ${acc.name}`.trim();
     toSelect.appendChild(optionTo);
   });
 
@@ -1794,7 +1787,7 @@ function openEditModal(transactionId) {
   accounts.forEach((acc) => {
     const option = document.createElement('option');
     option.value = acc.id;
-    option.textContent = acc.name;
+    option.textContent = `${acc.emoji || ''} ${acc.name}`.trim();
 
     // Выбираем текущий счёт транзакции (или дефолтный, если его нет у старых записей)
     if (acc.id === (transaction.accountId || defaultAccountId)) {
@@ -1855,17 +1848,17 @@ function openEditModal(transactionId) {
       fromSelect.innerHTML = '';
       toSelect.innerHTML = '';
       const accounts = appData.settings.accounts || [];
-      accounts.forEach((acc) => {
+           accounts.forEach((acc) => {
         const optFrom = document.createElement('option');
         optFrom.value = acc.id;
-        optFrom.textContent = acc.name;
-        if (acc.id === transaction.fromAccountId) optFrom.selected = true; // ИСПРАВЛЕНО
+        optFrom.textContent = `${acc.emoji || ''} ${acc.name}`.trim();
+        if (acc.id === transaction.fromAccountId) optFrom.selected = true;
         fromSelect.appendChild(optFrom);
 
         const optTo = document.createElement('option');
         optTo.value = acc.id;
-        optTo.textContent = acc.name;
-        if (acc.id === transaction.toAccountId) optTo.selected = true; // ИСПРАВЛЕНО
+        optTo.textContent = `${acc.emoji || ''} ${acc.name}`.trim();
+        if (acc.id === transaction.toAccountId) optTo.selected = true;
         toSelect.appendChild(optTo);
       });
     }
