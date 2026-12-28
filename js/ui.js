@@ -6,6 +6,15 @@ import {
   getTodayPayments,
 } from './budget.js';
 
+// Ключ группировки = МЕСТНЫЙ календарный день (согласован с formatDateOnly из utils.js)
+function getLocalDayKey(dateStr) {
+  const d = new Date(dateStr);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
 // Текущий выбранный счёт на экране "Сегодня" ('all' или ID счёта)
 let currentTodayAccountId = 'all';
 
@@ -314,21 +323,21 @@ export function renderTransactionList(
   );
   const grouped = {};
 
-  sorted.forEach((tx) => {
-    const dateKey = tx.date.split('T')[0];
-    if (!grouped[dateKey]) {
-      grouped[dateKey] = { transactions: [], income: 0, expense: 0 };
-    }
-    grouped[dateKey].transactions.push(tx);
+    sorted.forEach((tx) => {
+      const dateKey = getLocalDayKey(tx.date);
+      if (!grouped[dateKey]) {
+        grouped[dateKey] = { transactions: [], income: 0, expense: 0 };
+      }
+      grouped[dateKey].transactions.push(tx);
 
-    if (isIncome(tx)) {
-      grouped[dateKey].income += tx.amount;
-    } else if (tx.type === 'transfer') {
-      // Переводы НЕ считаются ни доходом, ни расходом
-    } else {
-      grouped[dateKey].expense += tx.amount;
-    }
-  });
+      if (isIncome(tx)) {
+        grouped[dateKey].income += tx.amount;
+      } else if (tx.type === 'transfer') {
+        // Переводы НЕ считаются ни доходом, ни расходом
+      } else {
+        grouped[dateKey].expense += tx.amount;
+      }
+    });
 
   Object.keys(grouped).forEach((dateKey) => {
     const group = grouped[dateKey];
